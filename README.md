@@ -1,2 +1,3 @@
-# selinkolacan.github.io
-Selin Teacher ders talebi sayfası
+# Selin Teacher
+
+Ders talebi sayfası: https://selinteacher.github.io
