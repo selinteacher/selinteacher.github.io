@@ -16,13 +16,13 @@
 :root{color-scheme:light dark;--bg:light-dark(#fdf3da,#16130e);--card:light-dark(#fffbf1,#221e17);--ink:light-dark(#1b1a17,#f6ecd6);--mut:light-dark(#77705f,#a9a08b);--mint:#4dd696;--red:light-dark(#d9432f,#ff8b77);--soft:light-dark(#f3e7c8,#2c271e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);background-image:linear-gradient(160deg,#fff3c4 0%,#ffd9e6 40%,#d9ecff 75%,#e6dcff 100%);background-attachment:fixed;min-height:100vh;color:var(--ink);font:500 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{margin:0;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+@media (prefers-color-scheme:dark){body{background-image:none}}</style>
 </head>
 <body><div id="auth" style="position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#fff3c4 0%,#ffd9e6 40%,#d9ecff 75%,#e6dcff 100%);display:none;align-items:center;justify-content:center;padding:24px;overflow:auto">
 <div class="card" style="width:100%;max-width:420px">
