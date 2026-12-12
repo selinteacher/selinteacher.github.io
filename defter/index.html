@@ -24,10 +24,10 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body><div id="auth" style="position:fixed;inset:0;z-index:200;background:var(--bg,#fff6e5);display:none;align-items:center;justify-content:center;padding:24px;overflow:auto">
+<body><div id="auth" style="position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#fff3c4 0%,#ffd9e6 40%,#d9ecff 75%,#e6dcff 100%);display:none;align-items:center;justify-content:center;padding:24px;overflow:auto">
 <div class="card" style="width:100%;max-width:420px">
-<div style="font-size:34px;font-weight:800;line-height:1.05;margin-bottom:6px">Ders Defteri</div>
-<p class="sub" id="authMsg" style="margin:0 0 14px">Giriş yap</p>
+<img src="icon.png" alt="" style="width:84px;height:84px;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 24px -10px #6b3d6b80;display:block;margin:0 auto 12px"><div style="font-size:34px;font-weight:800;line-height:1.05;margin-bottom:6px;text-align:center">Ders Defteri</div>
+<p class="sub" id="authMsg" style="margin:0 0 14px;text-align:center">Giriş yap</p>
 <label class="f"><span>E-posta</span><input id="aEmail" type="email" autocomplete="username" inputmode="email"></label>
 <label class="f"><span>Şifre</span><input id="aPass" type="password" autocomplete="current-password"></label>
 <div class="acts"><button class="btn mint" id="aIn" type="button">Giriş yap</button><button class="btn" id="aUp" type="button">İlk kez: hesap oluştur</button></div>
