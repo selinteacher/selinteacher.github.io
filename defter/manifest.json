@@ -1,1 +1,1 @@
-{"name": "Ders Defteri", "short_name": "Ders Defteri", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#fff6e5", "theme_color": "#fff6e5", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "Özel Ders Ajandam", "short_name": "Ders Ajandam", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#fff6e5", "theme_color": "#fff6e5", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

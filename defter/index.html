@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ders Defteri"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ders Ajandam"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Özel Ders Defteri</title>
+<title>Özel Ders Ajandam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ button{cursor:pointer}
 </head>
 <body><div id="auth" style="position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#fff3c4 0%,#ffd9e6 40%,#d9ecff 75%,#e6dcff 100%);display:none;align-items:center;justify-content:center;padding:24px;overflow:auto">
 <div class="card" style="width:100%;max-width:420px">
-<img src="icon.png" alt="" style="width:84px;height:84px;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 24px -10px #6b3d6b80;display:block;margin:0 auto 12px"><div style="font-size:34px;font-weight:800;line-height:1.05;margin-bottom:6px;text-align:center">Ders Defteri</div>
+<img src="icon.png" alt="" style="width:84px;height:84px;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 24px -10px #6b3d6b80;display:block;margin:0 auto 12px"><div style="font-size:34px;font-weight:800;line-height:1.05;margin-bottom:6px;text-align:center">Özel Ders Ajandam</div>
 <p class="sub" id="authMsg" style="margin:0 0 14px;text-align:center">Giriş yap</p>
 <label class="f"><span>E-posta</span><input id="aEmail" type="email" autocomplete="username" inputmode="email"></label>
 <label class="f"><span>Şifre</span><input id="aPass" type="password" autocomplete="current-password"></label>
@@ -911,7 +911,7 @@ document.addEventListener('click',e=>{
   else if(a==='det')det(sid);
   else if(a==='plan')planWeek();
   else if(a==='sig'){S.sig=$('#sig').value.trim();S.alarm=+$('#alarm').value;save();toast('Kaydedildi')}
-  else if(a==='dlbk'){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),x=document.createElement('a');x.href=u;x.download='ders-defteri-yedek-'+TODAY+'.json';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Yedek indirildi')}
+  else if(a==='dlbk'){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),x=document.createElement('a');x.href=u;x.download='ders-ajandam-yedek-'+TODAY+'.json';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Yedek indirildi')}
   else if(a==='imp'){$('#imp').style.display='flex'}
   else if(a==='logout'){if(confirm('Çıkış yapılsın mı?')){SB&&SB.auth.signOut().finally(()=>{try{localStorage.removeItem('dersDefteriBulut')}catch(e){}location.reload()})}}
   else if(a==='copy')navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Yedek panoya kopyalandı'),()=>toast('Kopyalanamadı'));
