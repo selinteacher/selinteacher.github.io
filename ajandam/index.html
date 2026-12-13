@@ -526,7 +526,14 @@ function pay(){
   const P=S.pays.filter(p=>p.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
   const m=stats(month);
   return head('Ödemeler','',S.students.length?'newP':'newS')+seg+mnav()+`<div class="stats" style="margin-bottom:22px"><div class="st" style="background:#9fe8c4"><small>Tahsil edilen</small><strong>${tl(m.got)}</strong></div><div class="st" style="background:#ffd166"><small>Bu ay kazanılan</small><strong>${tl(m.earn)}</strong></div></div>
+  ${pendView()}<div class="nm" style="margin:6px 0 10px">Alınan ödemeler</div>
   ${P.length?P.map(p=>{const s=st(p.sid);return `<button class="card tap" data-a="editP" data-id="${p.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${esc(fmtS(p.date))}${p.note?' · '+esc(p.note):''}</div></div><span class="pill" style="background:var(--mint);color:#111">${tl(p.amt)}</span></div></button>`}).join(''):empty('Bu ay ödeme kaydı yok.',S.students.length?'+ Ödeme ekle':'',S.students.length?'newP':'')}`;
+}
+function pendView(){
+  const D=S.students.filter(s=>!s.arch&&bal(s.id)>0.5).map(s=>({s,b:bal(s.id),d:debtSince(s.id)})).sort((a,b)=>b.b-a.b);
+  if(!D.length)return `<div class="card" style="margin-bottom:22px"><div class="sub">✓ Bekleyen ödeme yok</div></div>`;
+  const T=D.reduce((a,x)=>a+x.b,0);
+  return `<div class="nm" style="margin:0 0 10px">Bekleyen ödemeler · ${tl(T)}</div>`+D.map(({s,b,d})=>`<button class="card tap" data-a="newP" data-sid="${s.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${d?esc(sinceTxt(d)):'Bekliyor'} · dokun, ödeme al</div></div><span class="pill" style="background:#ffd2e1;color:#111">${tl(b)}</span></div></button>`).join('')+`<div style="height:14px"></div>`;
 }
 function statsView(){
   const ms=[];for(let i=5;i>=0;i--){const d=pd(month+'-01');d.setMonth(d.getMonth()-i);const k=ymd(d).slice(0,7);ms.push({k,lb:d.toLocaleDateString('tr-TR',{month:'short'}),...stats(k)})}
