@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261213d';
+const APPVER='20261213e';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -530,12 +530,18 @@ function pay(){
   const m=stats(month);
   return head('Ödemeler','',S.students.length?'newP':'newS')+seg+mnav()+`<div class="stats" style="margin-bottom:22px"><div class="st" style="background:#9fe8c4"><small>Tahsil edilen</small><strong>${tl(m.got)}</strong></div><div class="st" style="background:#ffd166"><small>Bu ay kazanılan</small><strong>${tl(m.earn)}</strong></div></div>
   ${pendView()}<div class="nm" style="margin:6px 0 10px">Alınan ödemeler</div>
-  ${P.length?P.map(p=>{const s=st(p.sid);return `<button class="card tap" data-a="editP" data-id="${p.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${esc(fmtS(p.date))}${p.note?' · '+esc(p.note):''}</div></div><span class="pill" style="background:var(--mint);color:#111">${tl(p.amt)}</span></div></button>`}).join(''):empty('Bu ay ödeme kaydı yok.',S.students.length?'+ Ödeme ekle':'',S.students.length?'newP':'')}`;
+  ${P.length?P.map(p=>{const s=st(p.sid);return `<button class="card tap" data-a="editP" data-id="${p.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${esc(fmtS(p.date))}${p.note?' · '+esc(p.note):''}</div></div><span class="pill" style="background:var(--mint);color:#111">${tl(p.amt)}</span></div></button>`}).join(''):empty('Bu ay ödeme kaydı yok.',S.students.length?'+ Ödeme ekle':'',S.students.length?'newP':'')}`+totView();
 }
 function preView(){
   const C=S.students.filter(s=>!s.arch&&bal(s.id)<-0.5).map(s=>{const c=-bal(s.id),f=+s.fee||0;return{s,c,n:f&&s.bill!=='aylik'?Math.floor(c/f+0.01):0}}).sort((a,b)=>b.c-a.c);
   if(!C.length)return '';
   return `<div class="nm" style="margin:0 0 4px">Peşin ödenenler</div><p class="sub" style="margin:0 0 10px">Ders yapıldıkça bu tutardan otomatik düşer.</p>`+C.map(({s,c,n})=>`<button class="card tap" data-a="det" data-sid="${s.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${n?n+' dersin ücreti önceden alındı':'Önceden ödenen tutar'}</div></div><span class="pill" style="background:#cdeeff;color:#111">${tl(c)}</span></div></button>`).join('')+`<div style="height:14px"></div>`;
+}
+function totView(){
+  const R=S.students.map(s=>({s,m:paid(s.id,month),t:paid(s.id)})).filter(x=>x.t>0).sort((a,b)=>b.t-a.t);
+  if(!R.length)return '';
+  const ml=pd(month+'-01').toLocaleDateString('tr-TR',{month:'long'});
+  return `<div class="nm" style="margin:22px 0 10px">Öğrenci başına toplam</div>`+R.map(({s,m,t})=>`<button class="card tap" data-a="det" data-sid="${s.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${esc(ml)}: ${tl(m)}</div></div><span class="pill" style="background:#fff1a8;color:#111">${tl(t)}</span></div></button>`).join('')+`<p class="sub" style="margin:4px 2px 0">Sağdaki tutar şimdiye kadar alınan toplam ödemedir.</p>`;
 }
 function pendView(){
   const D=S.students.filter(s=>!s.arch&&bal(s.id)>0.5).map(s=>({s,b:bal(s.id),d:debtSince(s.id)})).sort((a,b)=>b.b-a.b);
