@@ -529,11 +529,16 @@ function pay(){
   ${pendView()}<div class="nm" style="margin:6px 0 10px">Alınan ödemeler</div>
   ${P.length?P.map(p=>{const s=st(p.sid);return `<button class="card tap" data-a="editP" data-id="${p.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${esc(fmtS(p.date))}${p.note?' · '+esc(p.note):''}</div></div><span class="pill" style="background:var(--mint);color:#111">${tl(p.amt)}</span></div></button>`}).join(''):empty('Bu ay ödeme kaydı yok.',S.students.length?'+ Ödeme ekle':'',S.students.length?'newP':'')}`;
 }
+function preView(){
+  const C=S.students.filter(s=>!s.arch&&bal(s.id)<-0.5).map(s=>{const c=-bal(s.id),f=+s.fee||0;return{s,c,n:f&&s.bill!=='aylik'?Math.floor(c/f+0.01):0}}).sort((a,b)=>b.c-a.c);
+  if(!C.length)return '';
+  return `<div class="nm" style="margin:0 0 4px">Peşin ödenenler</div><p class="sub" style="margin:0 0 10px">Ders yapıldıkça bu tutardan otomatik düşer.</p>`+C.map(({s,c,n})=>`<button class="card tap" data-a="det" data-sid="${s.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${n?n+' dersin ücreti önceden alındı':'Önceden ödenen tutar'}</div></div><span class="pill" style="background:#cdeeff;color:#111">${tl(c)}</span></div></button>`).join('')+`<div style="height:14px"></div>`;
+}
 function pendView(){
   const D=S.students.filter(s=>!s.arch&&bal(s.id)>0.5).map(s=>({s,b:bal(s.id),d:debtSince(s.id)})).sort((a,b)=>b.b-a.b);
-  if(!D.length)return `<div class="card" style="margin-bottom:22px"><div class="sub">✓ Bekleyen ödeme yok</div></div>`;
+  if(!D.length)return `<div class="card" style="margin-bottom:22px"><div class="sub">✓ Bekleyen ödeme yok</div></div>`+preView();
   const T=D.reduce((a,x)=>a+x.b,0);
-  return `<div class="nm" style="margin:0 0 10px">Bekleyen ödemeler · ${tl(T)}</div>`+D.map(({s,b,d})=>`<button class="card tap" data-a="newP" data-sid="${s.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${d?esc(sinceTxt(d)):'Bekliyor'} · dokun, ödeme al</div></div><span class="pill" style="background:#ffd2e1;color:#111">${tl(b)}</span></div></button>`).join('')+`<div style="height:14px"></div>`;
+  return `<div class="nm" style="margin:0 0 10px">Bekleyen ödemeler · ${tl(T)}</div>`+D.map(({s,b,d})=>`<button class="card tap" data-a="newP" data-sid="${s.id}"><div class="stu">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub">${d?esc(sinceTxt(d)):'Bekliyor'} · dokun, ödeme al</div></div><span class="pill" style="background:#ffd2e1;color:#111">${tl(b)}</span></div></button>`).join('')+`<div style="height:14px"></div>`+preView();
 }
 function statsView(){
   const ms=[];for(let i=5;i>=0;i--){const d=pd(month+'-01');d.setMonth(d.getMonth()-i);const k=ymd(d).slice(0,7);ms.push({k,lb:d.toLocaleDateString('tr-TR',{month:'short'}),...stats(k)})}
@@ -698,12 +703,17 @@ function pForm(pid,sid){
   <label class="f"><span>Öğrenci</span><select name="sid" id="psid">${stuOpts(v.sid)}</select></label>
   <div class="two"><label class="f"><span>Tarih</span><input name="date" type="date" required value="${esc(v.date)}"></label>
   <label class="f"><span>Tutar (₺)</span><input name="amt" id="pamt" type="number" inputmode="numeric" min="0" step="any" required value="${esc(v.amt)}"></label></div>
+  <div class="chips" id="pq" style="margin:-4px 0 6px"></div>
   <p class="hint" id="pbal"></p>
   <label class="f"><span>Not</span><input name="note" placeholder="Nakit / EFT" value="${esc(v.note)}"></label>${foot(pid)}`,
   d=>{const o={sid:d.sid,date:d.date,amt:+d.amt||0,note:d.note.trim()};if(pid)Object.assign(p,o);else S.pays.push({id:nid(),...o});toast('Ödeme kaydedildi')},
   ()=>{S.pays=S.pays.filter(x=>x.id!==pid)});
-  const sb=()=>{const b=bal($('#psid').value);$('#pbal').textContent='Güncel bakiye: '+(b<0?tl(-b)+' avans':tl(b))};
-  $('#psid').onchange=()=>{sb();if(!pid)$('#pamt').value=Math.max(0,bal($('#psid').value))||''};sb();
+  const sb=()=>{const id=$('#psid').value,x=st(id),f=+x.fee||0,b=bal(id)+(p&&p.sid===id?+p.amt||0:0),a=+$('#pamt').value||0,r=b-a;
+    const dn=v=>f&&x.bill!=='aylik'&&Math.abs(v/f-Math.round(v/f))<0.01?' ('+Math.round(v/f)+' ders)':'';
+    $('#pbal').textContent=(b>0?'Bekleyen: '+tl(b)+dn(b):b<0?'Önceden peşin: '+tl(-b)+dn(-b):'Bekleyen ödeme yok')+(a?' → kayıttan sonra '+(r>0.5?'kalan borç '+tl(r)+dn(r):r<-0.5?tl(-r)+dn(-r)+' peşin ödenmiş olacak':'hesap kapanır ✓'):'')};
+  const pq=()=>{const x=st($('#psid').value),f=+x.fee||0;$('#pq').innerHTML=x.bill!=='aylik'&&f?[1,2,3,4].map(n=>`<button type="button" class="chip" data-n="${n}">${n} ders · ${tl(n*f)}</button>`).join(''):'';$('#pq').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('#pamt').value=b.dataset.n*f;$('#pq').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));sb()})};
+  $('#pamt').oninput=()=>sb();
+  $('#psid').onchange=()=>{pq();sb();if(!pid)$('#pamt').value=Math.max(0,bal($('#psid').value))||''};pq();sb();
 }
 function det(sid){
   const s=st(sid),b=bal(sid),L=S.lessons.filter(l=>l.sid===sid).sort(byDT).reverse(),P=S.pays.filter(p=>p.sid===sid).sort((a,b)=>b.date.localeCompare(a.date));
