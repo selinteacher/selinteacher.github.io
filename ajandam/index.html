@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261213c';
+const APPVER='20261213d';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -706,7 +706,7 @@ function pForm(pid,sid){
   <label class="f"><span>Öğrenci</span><select name="sid" id="psid">${stuOpts(v.sid)}</select></label>
   <div class="two"><label class="f"><span>Tarih</span><input name="date" type="date" required value="${esc(v.date)}"></label>
   <label class="f"><span>Tutar (₺)</span><input name="amt" id="pamt" type="number" inputmode="numeric" min="0" step="any" required value="${esc(v.amt)}"></label></div>
-  <div class="chips" id="pq" style="margin:-4px 0 6px"></div>
+  <div id="pqw"><div class="nm" style="font-size:15px;margin:2px 0 8px">Kaç ders için?</div><div id="pq" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px"></div></div>
   <p class="hint" id="pbal"></p>
   <label class="f"><span>Not</span><input name="note" placeholder="Nakit / EFT" value="${esc(v.note)}"></label>${foot(pid)}`,
   d=>{const o={sid:d.sid,date:d.date,amt:+d.amt||0,note:d.note.trim()};if(pid)Object.assign(p,o);else S.pays.push({id:nid(),...o});toast('Ödeme kaydedildi')},
@@ -714,7 +714,7 @@ function pForm(pid,sid){
   const sb=()=>{const id=$('#psid').value,x=st(id),f=+x.fee||0,b=bal(id)+(p&&p.sid===id?+p.amt||0:0),a=+$('#pamt').value||0,r=b-a;
     const dn=v=>f&&x.bill!=='aylik'&&Math.abs(v/f-Math.round(v/f))<0.01?' ('+Math.round(v/f)+' ders)':'';
     $('#pbal').textContent=(b>0?'Bekleyen: '+tl(b)+dn(b):b<0?'Önceden peşin: '+tl(-b)+dn(-b):'Bekleyen ödeme yok')+(a?' → kayıttan sonra '+(r>0.5?'kalan borç '+tl(r)+dn(r):r<-0.5?tl(-r)+dn(-r)+' peşin ödenmiş olacak':'hesap kapanır ✓'):'')};
-  const pq=()=>{const x=st($('#psid').value),f=+x.fee||0;$('#pq').innerHTML=x.bill!=='aylik'&&f?[1,2,3,4].map(n=>`<button type="button" class="chip" data-n="${n}">${n} ders · ${tl(n*f)}</button>`).join(''):'';$('#pq').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('#pamt').value=b.dataset.n*f;$('#pq').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));sb()})};
+  const pq=()=>{const x=st($('#psid').value),f=+x.fee||0;$('#pqw').style.display=x.bill!=='aylik'&&f?'':'none';$('#pq').innerHTML=x.bill!=='aylik'&&f?[1,2,3,4].map(n=>`<button type="button" class="chip" style="justify-content:center;width:100%;padding:0 8px;font-size:16px" data-n="${n}">${n} ders · ${tl(n*f)}</button>`).join(''):'';$('#pq').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('#pamt').value=b.dataset.n*f;$('#pq').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));sb()})};
   $('#pamt').oninput=()=>sb();
   $('#psid').onchange=()=>{pq();sb();if(!pid)$('#pamt').value=Math.max(0,bal($('#psid').value))||''};pq();sb();
 }
