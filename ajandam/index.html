@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261213e';
+const APPVER='20261225a';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -701,7 +701,7 @@ function lForm(lid,sid,date){
     const nl={id:nid(),...o};S.lessons.push(nl);upsertHw(nl);
     if(d._rep)for(let i=1;i<=3;i++){const dt=pd(o.date);dt.setDate(dt.getDate()+7*i);S.lessons.push({id:nid(),...o,date:ymd(dt),status:'plan',topic:'',hw:'',score:0,tnote:''})}
     toast(d._rep?'4 ders eklendi':'Ders eklendi')},
-  ()=>{if(l&&l.auto&&!l.gl)S.skip['s:'+l.sid+'|'+l.date]=1;S.lessons=S.lessons.filter(x=>x.id!==lid)});
+  ()=>{if(l&&!l.gl)S.skip['s:'+l.sid+'|'+l.date]=1;S.lessons=S.lessons.filter(x=>x.id!==lid)});
   const fw=()=>{$('#lfeeW').style.display=st($('#lsid').value).bill==='aylik'?'none':''};fw();
   $('#lsid').onchange=e=>{const x=st(e.target.value);fw();if(!lid){$('#lfee').value=x.bill==='aylik'?0:(x.fee||'');const tt=slotTime(x,$('#fm').elements.date.value||TODAY);if(tt)$('#ltime').value=tt}};
 }
@@ -845,7 +845,7 @@ function attSheet(gl){
   <div class="two"><label class="f"><span>Tarih</span><input name="date" type="date" required value="${esc(l.date)}"></label><label class="f"><span>Saat</span><input name="time" type="time" value="${esc(l.time)}"></label></div>
   <label class="f"><span>Konu</span><input name="topic" value="${esc(l.topic)}"></label><label class="f"><span>Ödev</span><input name="hw" value="${esc(l.hw)}"></label>${foot(1)}`,
   d=>{for(const x of ls){const moved=x.date!==d.date||x.time!==d.time;if(moved&&x.auto){S.skip['g:'+x.gid+'|'+x.date]=1;x.auto=0}x.status=d['s_'+x.id]||x.status;x.score=+d['p_'+x.id]||0;x.date=d.date;x.time=d.time;x.topic=d.topic.trim();x.hw=d.hw.trim();upsertHw(x);if(moved)x.cal=0}toast('Yoklama kaydedildi')},
-  ()=>{if(l.auto)S.skip['g:'+l.gid+'|'+l.date]=1;S.lessons=S.lessons.filter(x=>x.gl!==gl)});
+  ()=>{S.skip['g:'+l.gid+'|'+l.date]=1;S.lessons=S.lessons.filter(x=>x.gl!==gl)});
 }
 function chooser(date){
   sheet(`<h3>Ne eklemek istersin?</h3><div style="display:grid;gap:14px">
