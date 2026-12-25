@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261225a';
+const APPVER='20261225b';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -455,10 +455,10 @@ let calMode='week',wkOff=0;
 function weekEntries(ds){
   const wd=pd(ds).getDay(),out=[],used=new Set();
   for(const s of S.students){if(s.arch)continue;for(const z of slotsOf(s).filter(z=>z.day===wd)){
-    const l=S.lessons.find(l=>l.sid===s.id&&!l.gl&&l.date===ds&&!used.has(l.id));if(l)used.add(l.id);
+    const l=S.lessons.find(l=>l.sid===s.id&&!l.gl&&l.date===ds&&!used.has(l.id));if(l)used.add(l.id);if(!l&&S.skip['s:'+s.id+'|'+ds])continue;
     out.push({k:'s',id:s.id,name:s.name,c:col(s),time:(l&&l.time)||z.time||'',l,av:s})}}
   for(const g of S.groups){for(const z of slotsOf(g).filter(z=>z.day===wd)){
-    const l=S.lessons.find(l=>l.gid===g.id&&l.date===ds&&!used.has(l.id));if(l)S.lessons.filter(x=>x.gl===l.gl).forEach(x=>used.add(x.id));
+    const l=S.lessons.find(l=>l.gid===g.id&&l.date===ds&&!used.has(l.id));if(l)S.lessons.filter(x=>x.gl===l.gl).forEach(x=>used.add(x.id));if(!l&&S.skip['g:'+g.id+'|'+ds])continue;
     out.push({k:'g',id:g.id,name:g.name,c:'#8fd5ff',time:(l&&l.time)||z.time||'',l,n:g.sids.length})}}
   const seenGl=new Set();
   for(const l of S.lessons){if(l.date!==ds||used.has(l.id))continue;
