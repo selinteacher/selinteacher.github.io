@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228b';
+const APPVER='20261228d';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -416,6 +416,18 @@ function groupCard(ls,showDate){
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${ls.map(x=>`<span class="tag t-${x.status}" style="margin:0">${esc(st(x.sid).name)} · ${ST[x.status]}</span>`).join('')}</div></div></div>
   <div class="acts">${anyPlan?`<button class="btn mint" data-a="allDone" data-g="${esc(l.gl)}">✓ Hepsi geldi</button>`:''}<button class="btn yel" data-a="att" data-g="${esc(l.gl)}">Yoklama · düzenle</button>${anyPlan&&DL?`<button class="btn" data-a="gcal" data-g="${esc(l.gl)}" aria-label="Takvime ekle">${I.cal}${l.cal?' ✓':''}</button>`:''}</div></div>`;
 }
+function undoPost(l){
+  const same=x=>l.gl?x.gid===l.gid:(x.sid===l.sid&&!x.gl);
+  let orig=null,copies=[];
+  if(l.status==='post'){orig=l;copies=S.lessons.filter(x=>x!==l&&same(x)&&x.from===l.date&&x.date===l.to)}
+  else{copies=[l];orig=S.lessons.find(x=>x!==l&&same(x)&&x.status==='post'&&x.to===l.date&&x.date===l.from)||null}
+  if(l.gl&&copies.length)copies=S.lessons.filter(x=>copies.some(c=>c.gl===x.gl));
+  const back=orig?orig.date:l.from;
+  if(orig){const O=orig.gl?S.lessons.filter(x=>x.gl===orig.gl):[orig];O.forEach(x=>{x.status='plan';delete x.to;delete x.toT;delete x.pnote});
+    const ids=new Set(copies.filter(c=>c.status==='plan').map(c=>c.id));S.lessons=S.lessons.filter(x=>!ids.has(x.id))}
+  else{copies.forEach(x=>{x.date=x.from;if(x.fromT)x.time=x.fromT;delete x.from;delete x.fromT;delete x.pnote})}
+  if(back)delete S.skip[(l.gl?'g:'+l.gid:'s:'+l.sid)+'|'+back];
+}
 function postForm(lid){
   const l=S.lessons.find(x=>x.id===lid);if(!l)return;const s=st(l.sid);
   const nd=pd(l.date);nd.setDate(nd.getDate()+1);const def=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0')+'-'+String(nd.getDate()).padStart(2,'0');
@@ -436,6 +448,7 @@ function lessonCard(l,showDate){
   const s=st(l.sid);
   let a='';
   if(l.status==='plan')a=`<button class="btn mint" data-a="done" data-id="${l.id}">✓ Yapıldı</button><button class="btn" data-a="absent" data-id="${l.id}">Gelmedi</button><button class="btn" data-a="cancel" data-id="${l.id}">İptal</button><button class="btn" data-a="post" data-id="${l.id}">Ertele</button>`;
+  if(l.status==='post'||(l.status==='plan'&&l.from))a+=`<button class="btn" data-a="unpost" data-id="${l.id}">↩ Ertelemeyi geri al</button>`;
   a+=`<button class="btn wa" data-a="wa" data-sid="${s.id}" data-id="${l.id}">${I.wa} ${l.status==='done'?'Özet':l.status==='plan'?'Hatırlat':'Bildir'}</button>`;
   if(l.status==='plan'&&DL)a+=`<button class="btn" data-a="ical" data-id="${l.id}" aria-label="Takvime ekle">${I.cal}${l.cal?' ✓':''}</button>`;
   a+=`<button class="btn" data-a="editL" data-id="${l.id}">Düzenle</button>`;
@@ -906,6 +919,7 @@ document.addEventListener('click',e=>{
   else if(a==='chip'){chip=t.dataset.k;render()}
   else if(a==='done'&&L){L.status='done';save();toast('Yapıldı olarak işaretlendi');waSheet(L.sid,L.id,'ozet')}
   else if(a==='post'&&L)postForm(L.id);
+  else if(a==='unpost'&&L){if(t.dataset.sure){undoPost(L);closeSheet();save();toast('Erteleme geri alındı')}else{t.dataset.sure=1;t.textContent='Emin misin? Tekrar dokun'}}
   else if(a==='cancel'&&L){L.status='cancel';closeSheet();save();toast('İptal edildi')}
   else if(a==='wa')waSheet(sid,lid,t.dataset.k,t.dataset.h,t.dataset.to);
   else if(a==='ical'&&L)toCal([L],'Ders '+st(L.sid).name);
@@ -1004,7 +1018,8 @@ render();
     CALTOK=row.cal_token||'';
     ref={set:async d=>{const {error}=await SB.from('defter').update({data:d,updated_at:new Date().toISOString()}).eq('user_id',UID);if(error){const e=new Error(error.message);e.code='unavailable';throw e}}};
     const D=row.data||{};if(D.students&&D.students.length){S=norm(D)}
-    if(reconcile())save();else render();mark('Tüm değişiklikler kaydedildi');
+    let ch=false;if(!S.undoPost1){S.undoPost1=1;ch=true;let g=0;while(g++<200){const x=S.lessons.find(l=>l.status==='post'||(l.status==='plan'&&l.from));if(!x)break;undoPost(x)}}
+    if(reconcile()||ch)save();else render();mark('Tüm değişiklikler kaydedildi');
     if(!S.students.length)$('#imp').style.display='flex';
   }
   async function refresh(){if(!ref||dirty||saving||timer)return;try{const row=await load();if(!row||dirty||saving||timer)return;const D=row.data||{};if($('#ov').classList.contains('open')){pendSnap=D;return}S=norm(D);if(reconcile())save();else if(!['q','nq'].includes(document.activeElement?.id))render()}catch(e){}}
