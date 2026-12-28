@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228e';
+const APPVER='20261228f';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -1017,7 +1017,10 @@ render();
     CALTOK=row.cal_token||'';
     ref={set:async d=>{const {error}=await SB.from('defter').update({data:d,updated_at:new Date().toISOString()}).eq('user_id',UID);if(error){const e=new Error(error.message);e.code='unavailable';throw e}}};
     const D=row.data||{};if(D.students&&D.students.length){S=norm(D)}
-    let ch=false;if(!S.undoPost1){S.undoPost1=1;ch=true;let g=0;while(g++<200){const x=S.lessons.find(l=>l.status==='post'||(l.status==='plan'&&l.from));if(!x)break;undoPost(x)}}
+    let ch=false;if(S.lessons.some(l=>l.status==='post')){ch=true;const kill=new Set();
+      for(const o of S.lessons.filter(l=>l.status==='post')){const same=x=>o.gl?x.gid===o.gid:(x.sid===o.sid&&!x.gl);const c=S.lessons.find(x=>x!==o&&same(x)&&x.from===o.date&&x.date===o.to);
+        if(c)kill.add(o.id);else{o.from=o.date;o.fromT=o.time||'';o.date=o.to||o.date;o.time=o.toT||o.time;o.status='plan';o.auto=0;o.cal=0;delete o.to;delete o.toT}}
+      S.lessons=S.lessons.filter(l=>!kill.has(l.id))}
     if(reconcile()||ch)save();else render();mark('Tüm değişiklikler kaydedildi');
     if(!S.students.length)$('#imp').style.display='flex';
   }
