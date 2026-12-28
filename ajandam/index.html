@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228h';
+const APPVER='20261228i';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -435,14 +435,22 @@ function postForm(lid){
   <div class="two"><label class="f"><span>Yeni tarih</span><input name="date" type="date" required value="${def}"></label>
   <label class="f"><span>Yeni saat</span><input name="time" type="time" value="${esc(l.time||'')}"></label></div>
   <label class="f"><span>Not (isteğe bağlı)</span><input name="pnote" placeholder="Örn. öğrenci hasta, veli istedi"></label>
+  <label class="chk" id="pmw" style="display:none"><input type="checkbox" name="merge" id="pm" checked> <span id="pmt">Bu tarihteki dersle birleştir (blok ders yap)</span></label>
   <p class="hint">Ders eski gününden kalkar, sadece yeni tarihte "Ertelendi" olarak görünür.</p>
   <div class="foot"><button type="button" class="btn" data-a="close">Vazgeç</button><button class="btn mint">Ertele</button></div>`,d=>{
     const L=l.gl?S.lessons.filter(x=>x.gl===l.gl):[l],old=l.date,oldT=l.time||'',ngl=l.gl?nid():'',nt=d.time||oldT,pn=(d.pnote||'').trim();
     S.skip[(l.gl?'g:'+l.gid:'s:'+l.sid)+'|'+old]=1;
+    const tg=!l.gl&&d.merge==='on'&&mergeTarget(l,d.date);
+    if(tg){const base=+P().dur||60,k=(+tg.n||1)+(+l.n||1);tg.n=k;tg.dur=(+tg.dur||base)+(+l.dur||base);tg.fee=(+tg.fee||0)+(+l.fee||0);tg.cal=0;
+      if(!tg.from){tg.from=l.from||old;tg.fromT=l.from?l.fromT:oldT;if(l.from2)tg.from2=l.from2}else if(!tg.from2)tg.from2=l.from||old;
+      if(pn)tg.pnote=pn;S.lessons=S.lessons.filter(x=>x.id!==l.id);setTimeout(()=>toast(fmtD(d.date)+' dersiyle birleştirildi · Blok '+k+' ders'),50);return}
     L.forEach(x=>{if(!x.from){x.from=old;x.fromT=oldT}x.date=d.date;x.time=nt;x.status='plan';x.auto=0;x.cal=0;x.pnote=pn;delete x.to;delete x.toT});
     setTimeout(()=>toast(fmtD(d.date)+(d.time?' '+d.time:'')+' tarihine ertelendi'),50);
   });
+  const ck=()=>{const t=!l.gl&&mergeTarget(l,$('#fm').elements.date.value);$('#pmw').style.display=t?'':'none';if(t)$('#pmt').textContent=`${fmtS(t.date)}${t.time?' '+t.time:''} dersiyle birleştir (blok ders yap)`};
+  $('#fm').elements.date.addEventListener('change',ck);$('#fm').elements.date.addEventListener('input',ck);ck();
 }
+function mergeTarget(l,ds){return S.lessons.find(x=>x.id!==l.id&&x.sid===l.sid&&!x.gl&&x.date===ds&&x.status==='plan')||null}
 function lessonCard(l,showDate){
   const s=st(l.sid);
   let a='';
