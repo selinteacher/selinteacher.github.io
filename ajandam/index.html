@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228i';
+const APPVER='20261228j';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -456,6 +456,7 @@ function lessonCard(l,showDate){
   let a='';
   if(l.status==='plan')a=`<button class="btn mint" data-a="done" data-id="${l.id}">✓ Yapıldı</button><button class="btn" data-a="absent" data-id="${l.id}">Gelmedi</button><button class="btn" data-a="cancel" data-id="${l.id}">İptal</button><button class="btn" data-a="post" data-id="${l.id}">Ertele</button>`;
   if(l.status==='post'||(l.status==='plan'&&l.from))a+=`<button class="btn" data-a="unpost" data-id="${l.id}">↩ Ertelemeyi geri al</button>`;
+  if(l.status==='plan'&&!l.gl&&mergeTarget(l,l.date))a+=`<button class="btn" data-a="mrg" data-id="${l.id}">⧉ Aynı günkü dersle blok yap</button>`;
   a+=`<button class="btn wa" data-a="wa" data-sid="${s.id}" data-id="${l.id}">${I.wa} ${l.status==='done'?'Özet':l.status==='plan'?'Hatırlat':'Bildir'}</button>`;
   if(l.status==='plan'&&DL)a+=`<button class="btn" data-a="ical" data-id="${l.id}" aria-label="Takvime ekle">${I.cal}${l.cal?' ✓':''}</button>`;
   a+=`<button class="btn" data-a="editL" data-id="${l.id}">Düzenle</button>`;
@@ -929,6 +930,9 @@ document.addEventListener('click',e=>{
   else if(a==='chip'){chip=t.dataset.k;render()}
   else if(a==='done'&&L){L.status='done';save();toast('Yapıldı olarak işaretlendi');waSheet(L.sid,L.id,'ozet')}
   else if(a==='post'&&L)postForm(L.id);
+  else if(a==='mrg'&&L){const tg=mergeTarget(L,L.date);if(!tg)return;if(t.dataset.sure){const A=[L,tg].sort(byDT),k=A[0],o=A[1],base=+P().dur||60,F=[k.from,k.from2,o.from,o.from2].filter(Boolean).sort();
+      k.n=(+k.n||1)+(+o.n||1);k.dur=(+k.dur||base)+(+o.dur||base);k.fee=(+k.fee||0)+(+o.fee||0);k.cal=0;if(F[0]){k.from=F[0];k.fromT=F[0]===o.from?o.fromT:k.fromT}if(F[1])k.from2=F[1];if(o.topic&&!k.topic)k.topic=o.topic;if(o.hw&&!k.hw)k.hw=o.hw;
+      S.lessons=S.lessons.filter(x=>x.id!==o.id);save();toast('Blok ders yapıldı · '+k.n+' ders')}else{t.dataset.sure=1;t.textContent='Emin misin? Tekrar dokun'}}
   else if(a==='unpost'&&L){if(t.dataset.sure){undoPost(L);closeSheet();save();toast('Erteleme geri alındı')}else{t.dataset.sure=1;t.textContent='Emin misin? Tekrar dokun'}}
   else if(a==='cancel'&&L){L.status='cancel';closeSheet();save();toast('İptal edildi')}
   else if(a==='wa')waSheet(sid,lid,t.dataset.k,t.dataset.h,t.dataset.to);
