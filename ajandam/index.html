@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228f';
+const APPVER='20261228g';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -191,7 +191,7 @@ const tags=s=>String(s.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
 const doneOf=sid=>S.lessons.filter(l=>l.sid===sid&&l.status==='done');
 function packUse(s){
   const D=doneOf(s.id).sort(byDT),P=S.packs.filter(p=>p.sid===s.id).sort((a,b)=>a.date.localeCompare(b.date)).map(p=>({...p,used:0})),map={};
-  for(const l of D){const p=s.bill==='aylik'||l.gl?null:P.find(p=>p.date<=l.date&&p.used<(+p.count||0));if(p){p.used++;map[l.id]=(+p.price||0)/(+p.count||1)}else map[l.id]=+l.fee||0}
+  for(const l of D){const p=s.bill==='aylik'||l.gl?null:P.find(p=>p.date<=l.date&&p.used<(+p.count||0));if(p){const k=+l.n||1;p.used+=k;map[l.id]=(+p.price||0)/(+p.count||1)*k}else map[l.id]=+l.fee||0}
   return{map,packs:P,left:P.reduce((a,p)=>a+Math.max(0,(+p.count||0)-p.used),0)};
 }
 const extraSum=(sid,m)=>S.extras.filter(e=>e.sid===sid&&(!m||e.date.startsWith(m))).reduce((a,e)=>a+(+e.amt||0),0);
@@ -233,7 +233,7 @@ function dayPicker(x){const Z=slotsOf(x);return `<div class="f"><span>Haftalık 
 function bindDayPicker(){document.querySelectorAll('#fm [data-dp]').forEach(c=>c.onchange=()=>{const f=$('#fm').elements,t=f['t_'+c.dataset.dp];t.style.opacity=c.checked?1:.35;if(c.checked&&!t.value){const o=DORD.map(i=>f['t_'+i].value).find(v=>v);if(o)t.value=o}})}
 const readSlots=d=>DORD.filter(i=>d['d_'+i]==='on').map(i=>({day:i,time:d['t_'+i]||''}));
 const byDT=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
-function stats(m){const L=S.lessons.filter(l=>l.date.startsWith(m));return{n:L.filter(l=>l.status==='done').length,plan:L.filter(l=>l.status==='plan').length,earn:S.students.reduce((a,s)=>a+charge(s,m),0),got:S.pays.filter(p=>p.date.startsWith(m)).reduce((a,p)=>a+(+p.amt||0),0)}}
+function stats(m){const L=S.lessons.filter(l=>l.date.startsWith(m));return{n:L.filter(l=>l.status==='done').reduce((a,l)=>a+(+l.n||1),0),plan:L.filter(l=>l.status==='plan').length,earn:S.students.reduce((a,s)=>a+charge(s,m),0),got:S.pays.filter(p=>p.date.startsWith(m)).reduce((a,p)=>a+(+p.amt||0),0)}}
 const owe=()=>S.students.reduce((a,s)=>a+Math.max(0,bal(s.id)),0);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
 let syncTxt='Yükleniyor…';const mark=t=>{syncTxt=t;const e=$('#sync');if(e)e.textContent=t};
@@ -452,7 +452,7 @@ function lessonCard(l,showDate){
   if(l.status==='plan'&&DL)a+=`<button class="btn" data-a="ical" data-id="${l.id}" aria-label="Takvime ekle">${I.cal}${l.cal?' ✓':''}</button>`;
   a+=`<button class="btn" data-a="editL" data-id="${l.id}">Düzenle</button>`;
   return `<div class="card"><div class="les"><div class="tm" style="background:${col(s)}">${esc(l.time||'—')}${showDate?`<small>${esc(fmtS(l.date))}</small>`:''}</div><div>
-  <div class="nm">${esc(s.name)}<span class="tag t-${l.status==='plan'&&l.from?'post':l.status}">${l.status==='plan'&&l.from?'Ertelendi':ST[l.status]}</span></div>
+  <div class="nm">${esc(s.name)}<span class="tag t-${l.status==='plan'&&l.from?'post':l.status}">${l.status==='plan'&&l.from?'Ertelendi':ST[l.status]}</span>${l.n>1?`<span class="tag" style="background:#cdeeff;color:#111">Blok · ${l.n} ders</span>`:''}</div>
   <div class="sub">${l.status==='post'&&l.to?`<b>→ ${esc(fmtS(l.to))}${l.toT?' '+esc(l.toT):''} tarihine ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.status!=='post'&&l.from?`<b>↪ ${esc(fmtS(l.from))}${l.fromT?' '+esc(l.fromT):''} dersinden ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.topic?esc(l.topic):'Konu yazılmadı'}${l.hw?' · Ödev: '+esc(l.hw):''}${l.score?` · <span style="color:#e0a100">${stars(l.score)}</span>`:''}</div></div></div>
   <div class="acts">${a}</div></div>`;
 }
@@ -510,7 +510,7 @@ function weekView(){
   ${total?'':`<div class="empty">Bu hafta ders görünmüyor. Öğrencinin “Düzenle” ekranında haftalık ders günlerini işaretlersen burada her hafta o günlerde görünür.</div>`}${html}`;
 }
 function wkLesson(k,x,ds,tm){
-  if(k==='s'){let l=S.lessons.find(l=>l.sid===x&&!l.gl&&l.date===ds);if(!l){const s=st(x);l={id:nid(),sid:x,date:ds,time:tm,dur:+P().dur||60,status:'plan',auto:1,fee:s.bill==='aylik'?0:+s.fee||0,topic:'',hw:'',score:0,tnote:''};S.lessons.push(l)}return l}
+  if(k==='s'){let l=S.lessons.find(l=>l.sid===x&&!l.gl&&l.date===ds);if(!l){const s=st(x);l={id:nid(),sid:x,date:ds,time:tm,dur:(+P().dur||60)*(+s.blk||1),n:+s.blk>1?+s.blk:0,status:'plan',auto:1,fee:s.bill==='aylik'?0:(+s.fee||0)*(+s.blk||1),topic:'',hw:'',score:0,tnote:''};S.lessons.push(l)}return l}
   let l=S.lessons.find(l=>l.gid===x&&l.date===ds);if(!l){const g=grp(x);if(!g||!g.sids.length)return null;addGroupLesson(g,{date:ds,time:tm,dur:+P().dur||60,auto:1});l=S.lessons.find(l=>l.gid===x&&l.date===ds)}return l;
 }
 const dayE=ds=>weekEntries(ds).filter(e=>ds>=TODAY||e.l);
@@ -700,24 +700,26 @@ function sForm(sid){
 
   <div class="two"><label class="f"><span>Ücret türü</span><select name="bill">${opt({ders:'Ders başı',aylik:'Aylık'},s.bill||'ders')}</select></label>
   <label class="f"><span>Ücret (₺)</span><input name="fee" type="number" inputmode="numeric" min="0" step="any" value="${esc(s.fee)}"></label></div>
+  <label class="f"><span>Haftalık ders tipi</span><select name="blk">${opt({1:'Tek ders',2:'Blok ders (2 ders arka arkaya)',3:'Blok ders (3 ders arka arkaya)'},String(s.blk||1))}</select></label>
   ${dayPicker(s)}
   <label class="f"><span>Hedef</span><input name="goal" placeholder="Okulda yazılıdan 85+" value="${esc(s.goal)}"></label>
   <label class="f"><span>Etiketler (virgülle)</span><input name="tags" placeholder="A2, hafta sonu" value="${esc(s.tags)}"></label>
   <label class="f"><span>Not</span><input name="note" value="${esc(s.note)}"></label>
   ${sid?`<label class="chk"><input type="checkbox" name="arch"${s.arch?' checked':''}> Arşivle (artık ders almıyor)</label>`:''}${foot(sid)}`,
-  d=>{const o={name:d.name.trim(),grade:d.grade.trim(),subject:'İngilizce',level:d.level.trim(),tags:d.tags.trim(),fee:+d.fee||0,bill:d.bill,parent:d.parent.trim(),phone:d.phone.trim(),sphone:(d.sphone||'').trim(),slots:readSlots(d),day:(readSlots(d)[0]||{day:''}).day,time:(readSlots(d)[0]||{}).time||'',note:d.note.trim(),goal:(d.goal||'').trim(),arch:d.arch==='on'};
-    if(sid)Object.assign(S.students.find(x=>x.id===sid),o);else S.students.push({id:nid(),...o});toast(sid?'Güncellendi':'Öğrenci eklendi')},
+  d=>{const o={name:d.name.trim(),grade:d.grade.trim(),subject:'İngilizce',level:d.level.trim(),tags:d.tags.trim(),fee:+d.fee||0,bill:d.bill,parent:d.parent.trim(),phone:d.phone.trim(),sphone:(d.sphone||'').trim(),slots:readSlots(d),day:(readSlots(d)[0]||{day:''}).day,time:(readSlots(d)[0]||{}).time||'',note:d.note.trim(),goal:(d.goal||'').trim(),arch:d.arch==='on',blk:+d.blk>1?+d.blk:0};
+    if(sid){Object.assign(S.students.find(x=>x.id===sid),o);const bn=o.blk||1;S.lessons.forEach(l=>{if(l.sid===sid&&!l.gl&&untouched(l)){l.n=o.blk;l.dur=(+P().dur||60)*bn;l.fee=o.bill==='aylik'?0:o.fee*bn}})}else S.students.push({id:nid(),...o});toast(sid?'Güncellendi':'Öğrenci eklendi')},
   ()=>{S.students=S.students.filter(x=>x.id!==sid);S.lessons=S.lessons.filter(l=>l.sid!==sid);S.pays=S.pays.filter(p=>p.sid!==sid)});
 }
 function lForm(lid,sid,date){
   const l=S.lessons.find(x=>x.id===lid);sid=l?l.sid:(sid||(S.students.find(x=>!x.arch)||S.students[0]).id);const s=st(sid);
-  const v=l||{sid,date:date||TODAY,time:slotTime(s,date||TODAY),dur:+P().dur||60,status:'plan',topic:'',hw:'',fee:s.bill==='aylik'?0:s.fee};
+  const v=l||{sid,date:date||TODAY,time:slotTime(s,date||TODAY),dur:(+P().dur||60)*(+s.blk||1),status:'plan',topic:'',hw:'',fee:s.bill==='aylik'?0:(+s.fee||0)*(+s.blk||1),n:+s.blk||1};
   form(`<h3>${lid?'Dersi düzenle':'Yeni ders'}</h3>
   <label class="f"><span>Öğrenci</span><select name="sid" id="lsid">${stuOpts(v.sid)}</select></label>
   <div class="two"><label class="f"><span>Tarih</span><input name="date" type="date" required value="${esc(v.date)}"></label>
   <label class="f"><span>Saat</span><input name="time" id="ltime" type="time" value="${esc(v.time)}"></label></div>
   <div class="two"><label class="f"><span>Durum</span><select name="status">${opt(ST,v.status)}</select></label>
   <label class="f"><span>Süre (dk)</span><input name="dur" type="number" inputmode="numeric" min="15" step="5" value="${esc(v.dur||60)}"></label></div>
+  <label class="f"><span>Ders tipi</span><select name="n" id="ln">${opt({1:'Tek ders',2:'Blok ders (2 ders arka arkaya)',3:'Blok ders (3 ders arka arkaya)'},String(v.n||1))}</select></label>
   <label class="f" id="lfeeW"><span>Ders ücreti (₺)</span><input name="fee" id="lfee" type="number" inputmode="numeric" min="0" step="any" value="${esc(v.fee)}"></label>
   <label class="f"><span>İşlenen konu</span><input name="topic" placeholder="Unit 3 · Daily routines" value="${esc(v.topic)}"></label>
   <label class="f"><span>Ödev</span><input name="hw" value="${esc(v.hw)}"></label>
@@ -725,13 +727,14 @@ function lForm(lid,sid,date){
   <label class="f"><span>Öğretmen notu</span><input name="tnote" placeholder="Kelime çalışmalı" value="${esc(v.tnote)}"></label></div>
   ${lid?'':'<label class="chk"><input type="checkbox" name="_rep"> Sonraki 3 hafta aynı gün ve saate de ekle</label>'}${foot(lid)}`,
   d=>{const goPost=lid&&d.status==='post'&&l.status!=='post';if(goPost)d.status=l.status==='post'?'plan':l.status;if(goPost)setTimeout(()=>postForm(lid),350);
-    const o={sid:d.sid,date:d.date,time:d.time,dur:+d.dur||60,status:d.status,fee:+d.fee||0,topic:d.topic.trim(),hw:d.hw.trim(),score:+d.score||0,tnote:d.tnote.trim()};
+    const o={n:+d.n>1?+d.n:0,sid:d.sid,date:d.date,time:d.time,dur:+d.dur||60,status:d.status,fee:+d.fee||0,topic:d.topic.trim(),hw:d.hw.trim(),score:+d.score||0,tnote:d.tnote.trim()};
     if(lid){if(l.date!==o.date||l.time!==o.time||l.dur!==o.dur){o.cal=0;if(l.auto){if(!l.gl)S.skip['s:'+l.sid+'|'+l.date]=1;o.auto=0}}Object.assign(l,o);upsertHw(l);toast('Ders güncellendi');return}
     const nl={id:nid(),...o};S.lessons.push(nl);upsertHw(nl);
     if(d._rep)for(let i=1;i<=3;i++){const dt=pd(o.date);dt.setDate(dt.getDate()+7*i);S.lessons.push({id:nid(),...o,date:ymd(dt),status:'plan',topic:'',hw:'',score:0,tnote:''})}
     toast(d._rep?'4 ders eklendi':'Ders eklendi')},
   ()=>{if(l&&!l.gl)S.skip['s:'+l.sid+'|'+l.date]=1;S.lessons=S.lessons.filter(x=>x.id!==lid)});
   const fw=()=>{$('#lfeeW').style.display=st($('#lsid').value).bill==='aylik'?'none':''};fw();
+  $('#ln').onchange=e=>{const n=+e.target.value||1,x=st($('#lsid').value),f=$('#fm').elements;f.dur.value=(+P().dur||60)*n;if(x.bill!=='aylik')f.fee.value=(+x.fee||0)*n};
   $('#lsid').onchange=e=>{const x=st(e.target.value);fw();if(!lid){$('#lfee').value=x.bill==='aylik'?0:(x.fee||'');const tt=slotTime(x,$('#fm').elements.date.value||TODAY);if(tt)$('#ltime').value=tt}};
 }
 function pForm(pid,sid){
@@ -897,7 +900,7 @@ function reconcile(){
   for(let i=0;i<AUTO_DAYS;i++){const d=new Date();d.setDate(d.getDate()+i);const ds=ymd(d),wd=d.getDay();
     for(const s of S.students){if(s.arch)continue;const z=slotsOf(s).find(z=>z.day===wd);if(!z)continue;
       if(S.skip['s:'+s.id+'|'+ds]||S.lessons.some(l=>l.sid===s.id&&!l.gl&&l.date===ds&&!l.from))continue;
-      S.lessons.push({id:nid(),sid:s.id,date:ds,time:z.time||'',dur:+P().dur||60,status:'plan',auto:1,fee:s.bill==='aylik'?0:+s.fee||0,topic:'',hw:'',score:0,tnote:''});n++}
+      const bn=+s.blk||1;S.lessons.push({id:nid(),sid:s.id,date:ds,time:z.time||'',dur:(+P().dur||60)*bn,n:bn>1?bn:0,status:'plan',auto:1,fee:s.bill==='aylik'?0:(+s.fee||0)*bn,topic:'',hw:'',score:0,tnote:''});n++}
     for(const g of S.groups){const z=slotsOf(g).find(z=>z.day===wd);if(!z||!g.sids.length)continue;
       if(S.skip['g:'+g.id+'|'+ds]||S.lessons.some(l=>l.gid===g.id&&l.date===ds&&!l.from))continue;
       addGroupLesson(g,{date:ds,time:z.time||'',dur:+P().dur||60,auto:1});n++}}
