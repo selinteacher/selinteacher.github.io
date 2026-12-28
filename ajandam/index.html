@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228d';
+const APPVER='20261228e';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -435,12 +435,11 @@ function postForm(lid){
   <div class="two"><label class="f"><span>Yeni tarih</span><input name="date" type="date" required value="${def}"></label>
   <label class="f"><span>Yeni saat</span><input name="time" type="time" value="${esc(l.time||'')}"></label></div>
   <label class="f"><span>Not (isteğe bağlı)</span><input name="pnote" placeholder="Örn. öğrenci hasta, veli istedi"></label>
-  <p class="hint">Eski tarihteki ders kalkar, yeni tarihte "ertelendi" notuyla görünür.</p>
+  <p class="hint">Ders eski gününden kalkar, sadece yeni tarihte "Ertelendi" olarak görünür.</p>
   <div class="foot"><button type="button" class="btn" data-a="close">Vazgeç</button><button class="btn mint">Ertele</button></div>`,d=>{
     const L=l.gl?S.lessons.filter(x=>x.gl===l.gl):[l],old=l.date,oldT=l.time||'',ngl=l.gl?nid():'',nt=d.time||oldT,pn=(d.pnote||'').trim();
     S.skip[(l.gl?'g:'+l.gid:'s:'+l.sid)+'|'+old]=1;
-    L.forEach(x=>{const c={...x,id:nid(),date:d.date,time:nt,status:'plan',auto:0,cal:0,from:old,fromT:oldT,pnote:pn,topic:'',hw:'',score:0,tnote:''};delete c.to;delete c.toT;if(ngl)c.gl=ngl;S.lessons.push(c);
-      x.status='post';x.to=d.date;x.toT=nt;x.pnote=pn;x.auto=0});
+    L.forEach(x=>{if(!x.from){x.from=old;x.fromT=oldT}x.date=d.date;x.time=nt;x.status='plan';x.auto=0;x.cal=0;x.pnote=pn;delete x.to;delete x.toT});
     setTimeout(()=>toast(fmtD(d.date)+(d.time?' '+d.time:'')+' tarihine ertelendi'),50);
   });
 }
@@ -453,7 +452,7 @@ function lessonCard(l,showDate){
   if(l.status==='plan'&&DL)a+=`<button class="btn" data-a="ical" data-id="${l.id}" aria-label="Takvime ekle">${I.cal}${l.cal?' ✓':''}</button>`;
   a+=`<button class="btn" data-a="editL" data-id="${l.id}">Düzenle</button>`;
   return `<div class="card"><div class="les"><div class="tm" style="background:${col(s)}">${esc(l.time||'—')}${showDate?`<small>${esc(fmtS(l.date))}</small>`:''}</div><div>
-  <div class="nm">${esc(s.name)}<span class="tag t-${l.status}">${ST[l.status]}</span></div>
+  <div class="nm">${esc(s.name)}<span class="tag t-${l.status==='plan'&&l.from?'post':l.status}">${l.status==='plan'&&l.from?'Ertelendi':ST[l.status]}</span></div>
   <div class="sub">${l.status==='post'&&l.to?`<b>→ ${esc(fmtS(l.to))}${l.toT?' '+esc(l.toT):''} tarihine ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.status!=='post'&&l.from?`<b>↪ ${esc(fmtS(l.from))}${l.fromT?' '+esc(l.fromT):''} dersinden ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.topic?esc(l.topic):'Konu yazılmadı'}${l.hw?' · Ödev: '+esc(l.hw):''}${l.score?` · <span style="color:#e0a100">${stars(l.score)}</span>`:''}</div></div></div>
   <div class="acts">${a}</div></div>`;
 }
