@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228g';
+const APPVER='20261228h';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -453,7 +453,7 @@ function lessonCard(l,showDate){
   a+=`<button class="btn" data-a="editL" data-id="${l.id}">Düzenle</button>`;
   return `<div class="card"><div class="les"><div class="tm" style="background:${col(s)}">${esc(l.time||'—')}${showDate?`<small>${esc(fmtS(l.date))}</small>`:''}</div><div>
   <div class="nm">${esc(s.name)}<span class="tag t-${l.status==='plan'&&l.from?'post':l.status}">${l.status==='plan'&&l.from?'Ertelendi':ST[l.status]}</span>${l.n>1?`<span class="tag" style="background:#cdeeff;color:#111">Blok · ${l.n} ders</span>`:''}</div>
-  <div class="sub">${l.status==='post'&&l.to?`<b>→ ${esc(fmtS(l.to))}${l.toT?' '+esc(l.toT):''} tarihine ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.status!=='post'&&l.from?`<b>↪ ${esc(fmtS(l.from))}${l.fromT?' '+esc(l.fromT):''} dersinden ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.topic?esc(l.topic):'Konu yazılmadı'}${l.hw?' · Ödev: '+esc(l.hw):''}${l.score?` · <span style="color:#e0a100">${stars(l.score)}</span>`:''}</div></div></div>
+  <div class="sub">${l.status==='post'&&l.to?`<b>→ ${esc(fmtS(l.to))}${l.toT?' '+esc(l.toT):''} tarihine ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.status!=='post'&&l.from?`<b>↪ ${esc(fmtS(l.from))}${l.from2?' ve '+esc(fmtS(l.from2)):(l.fromT?' '+esc(l.fromT):'')} ders${l.from2?'lerin':'in'}den ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.topic?esc(l.topic):'Konu yazılmadı'}${l.hw?' · Ödev: '+esc(l.hw):''}${l.score?` · <span style="color:#e0a100">${stars(l.score)}</span>`:''}</div></div></div>
   <div class="acts">${a}</div></div>`;
 }
 function home(){
