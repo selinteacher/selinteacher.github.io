@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228m';
+const APPVER='20261228n';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -494,7 +494,7 @@ function home(){
   ${next.length?cards(next,1):empty('Planlı ders yok. Öğrenci ya da gruba haftalık ders günü eklersen dersler önümüzdeki 4 hafta için takvime kendiliğinden eklenir.')}
   ${ow.length?`<h2 class="sec">Alacaklar</h2>${ow.map(x=>`<div class="card"><div class="stu">${av(x.s,54)}<div><div class="nm">${esc(x.s.name)}</div><div class="sub" style="color:var(--red);font-weight:700">${esc(sinceTxt(x.d))}</div></div><span class="pill debt">${tl(x.b)}</span></div><div class="acts"><button class="btn mint" data-a="newP" data-sid="${x.s.id}">Ödeme al</button><button class="btn wa" data-a="wa" data-sid="${x.s.id}" data-k="odeme">${I.wa} Hatırlat</button></div></div>`).join('')}`:''}`;
 }
-let calMode='week',wkOff=0;
+let calMode=(()=>{try{return localStorage.getItem('calMode')||'ay'}catch(e){return 'ay'}})(),wkOff=0;
 function weekEntries(ds){
   const wd=pd(ds).getDay(),out=[],used=new Set();
   for(const s of S.students){if(s.arch)continue;for(const z of slotsOf(s).filter(z=>z.day===wd)){
@@ -533,7 +533,30 @@ function projCard(e,ds){
   return `<div class="card"><div class="les"><div class="tm" style="background:${e.c}">${esc(e.time||'—')}</div><div><div class="nm">${esc(e.name)}<span class="tag t-plan">Planlandı</span></div><div class="sub">Haftalık ders${e.k==='g'?' · grup':''}</div></div></div>
   <div class="acts"><button class="btn mint" data-a="wkSet" data-v="done" data-k="${e.k}" data-x="${e.id}" data-d="${ds}" data-tm="${esc(e.time||'')}">✓ Yapıldı</button><button class="btn" data-a="wkSet" data-v="more" data-k="${e.k}" data-x="${e.id}" data-d="${ds}" data-tm="${esc(e.time||'')}">Diğer…</button><button class="btn" data-a="wkOpen" data-k="${e.k}" data-x="${e.id}" data-d="${ds}" data-tm="${esc(e.time||'')}">Düzenle</button></div></div>`;
 }
+const calSeg=()=>`<div style="display:flex;gap:8px;margin:0 0 16px">${[['ay','Aylık'],['saat','Saatli']].map(([k,t])=>`<button class="btn${calMode===k?' yel':''}" style="flex:1" data-a="calMode" data-k="${k}">${t}</button>`).join('')}</div>`;
+function hourView(){
+  const m=new Date();m.setDate(m.getDate()-((m.getDay()+6)%7)+wkOff*7);const days=[];for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);days.push(ymd(d))}
+  const lbl=`${pd(days[0]).getDate()} ${pd(days[0]).toLocaleDateString('tr-TR',{month:'short'})} – ${pd(days[6]).getDate()} ${pd(days[6]).toLocaleDateString('tr-TR',{month:'short'})}`;
+  const mins=t=>{const [h,mm]=(t||'').split(':').map(Number);return isNaN(h)?null:h*60+(mm||0)};
+  const hm=x=>String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  const D=days.map(ds=>dayE(ds).filter(e=>e.time&&(!e.l||!['cancel','post'].includes(e.l.status))).map(e=>{const a=mins(e.time);const s=e.k==='s'?st(e.id):null;const du=(e.l&&+e.l.dur)||(+P().dur||60)*((s&&+s.blk)||1);return {...e,a,b:a+du,du}}));
+  let lo=9*60,hi=21*60;D.flat().forEach(e=>{lo=Math.min(lo,Math.floor(e.a/60)*60);hi=Math.max(hi,Math.ceil(e.b/60)*60)});
+  const PX=56,H=(hi-lo)/60*PX;let n=0;
+  const cols=D.map((E,i)=>{const ds=days[i];n+=E.length;
+    // overlap lanes
+    const L=[];E.sort((x,y)=>x.a-y.a).forEach(e=>{let k=0;while(L[k]&&L[k]>e.a)k++;L[k]=e.b;e.ln=k});const nl=Math.max(1,L.length);
+    return `<div style="position:relative;height:${H}px;border-left:1px solid var(--soft);${ds===TODAY?'background:#d6f5e055':''}">${E.map(e=>{const stt=e.l?e.l.status:'plan';
+      return `<button data-a="wkOpen" data-k="${e.k}" data-x="${e.id}" data-d="${ds}" data-tm="${esc(e.time)}"${e.l?` data-id="${e.l.id}"`:''} style="position:absolute;top:${(e.a-lo)/60*PX+1}px;height:${Math.max(e.du/60*PX-2,22)}px;left:calc(${e.ln*100/nl}% + 2px);width:calc(${100/nl}% - 4px);background:${e.c};color:#1b1a17;border:2px solid #1b1a17;border-radius:9px;padding:2px 2px;text-align:left;overflow:hidden;font:inherit;line-height:1.15;${stt==='done'?'opacity:.55;':''}${stt==='absent'?'opacity:.55;text-decoration:line-through;':''}"><div style="font-weight:800;font-size:10.5px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden">${esc(e.name)}</div><div style="font-size:9.5px;font-weight:700;letter-spacing:-.3px">${e.time}<br>${hm(e.b)}</div>${e.l&&e.l.n>1?'<div style="font-size:9.5px;font-weight:800">Blok</div>':''}</button>`}).join('')}</div>`}).join('');
+  let grid='';for(let t=lo;t<=hi;t+=60)grid+=`<div style="position:absolute;left:0;right:0;top:${(t-lo)/60*PX}px;border-top:1px dashed var(--soft)"></div><div style="position:absolute;left:0;width:33px;top:${(t-lo)/60*PX-7}px;font-size:10px;font-weight:700;opacity:.65;text-align:right;padding-right:4px">${hm(t)}</div>`;
+  const hd=days.map(ds=>{const d=pd(ds);return `<div style="text-align:center;font-weight:800;font-size:12px;line-height:1.2;${ds===TODAY?'color:#0a8f55':''}">${['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][d.getDay()]}<br><span style="font-size:15px">${d.getDate()}</span></div>`}).join('');
+  return `<div class="mnav"><button data-a="wkp" aria-label="Önceki hafta">‹</button><b>${esc(lbl)}</b><button data-a="wkn" aria-label="Sonraki hafta">›</button></div>
+  ${wkOff?`<div style="text-align:center;margin:-8px 0 14px"><button class="btn" data-a="wk0">Bu haftaya dön</button></div>`:''}
+  <div class="card" style="padding:12px 4px 14px 2px"><div style="display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));margin-bottom:8px"><div></div>${hd}</div>
+  <div style="position:relative;display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr))">${grid}<div></div>${cols}</div></div>
+  ${n?'<p class="hint" style="text-align:center">Bir derse dokunarak açabilirsin. Soluk olanlar yapıldı.</p>':'<div class="empty">Bu hafta ders görünmüyor.</div>'}`;
+}
 function cal(){
+  if(calMode==='saat')return head('Takvim','',S.students.length?'newL':'newS')+calSeg()+hourView();
   const first=pd(month+'-01'),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   let cells='';
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=ymd(d);
@@ -542,7 +565,7 @@ function cal(){
     cells+=`<button data-a="day" data-d="${ds}" class="${ds===sel?'sel':''} ${ds===TODAY?'td':''} ${d.getMonth()!==first.getMonth()?'out':''}">${d.getDate()}<span class="dots">${E.slice(0,3).map(e=>`<i style="background:${e.c}"></i>`).join('')}${E.length>3?'<b style="font-size:10px;line-height:7px">+</b>':''}</span></button>`}
   const SE=dayE(sel),LL=SE.filter(e=>e.l).map(e=>e.l),PR=SE.filter(e=>!e.l);
   const pend=uniq(S.lessons.filter(l=>l.status==='plan'&&l.date>=TODAY&&!l.cal)).length;
-  return head('Takvim','',S.students.length?'newL':'newS')+mnav()+`<div class="card"><div class="cal">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div></div>
+  return head('Takvim','',S.students.length?'newL':'newS')+calSeg()+mnav()+`<div class="card"><div class="cal">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div></div>
   ${gCard()}<div class="card" style="background:#8fd5ff;color:#1b1a17"><div class="nm">${MCP&&S.gcal?'Takvim dosyası (yedek yol)':'iPhone Takvim'}</div><div style="font-size:15px;margin-top:4px">${DL?(pend?`${pend} yeni planlı ders henüz takvime aktarılmadı.`:'Planlı derslerin hepsi aktarıldı.'):'Dersler takvim aboneliğiyle iPhone Takvim’ine kendiliğinden düşer (Profil › Takvime abone ol).'}</div>
   ${DL?`<div class="acts"><button class="btn" style="background:#fffbf1;color:#1b1a17;border-color:#1b1a17;box-shadow:0 4px 0 #1b1a17" data-a="icsNew">${I.cal} Yenileri aktar</button><button class="btn" style="background:transparent;color:#1b1a17;border-color:#1b1a17;box-shadow:none" data-a="icsAll">Tümünü yeniden aktar</button></div>`:''}</div>
   <h2 class="sec" style="text-transform:capitalize">${esc(fmtD(sel))}</h2>${SE.length?SE.map(e=>e.l?cards([e.l]):projCard(e,sel)).join(''):empty('Bu gün ders yok.',S.students.length?'+ Ders ekle':'',S.students.length?'newL':'')}`;
@@ -964,7 +987,7 @@ document.addEventListener('click',e=>{
   else if(a==='delPk'){if(t.dataset.sure){const p=S.packs.find(x=>x.id===lid);S.packs=S.packs.filter(x=>x.id!==lid);save();if(p)det(p.sid);toast('Paket silindi')}else{t.dataset.sure=1;t.textContent='Emin misin?'}}
   else if(a==='rep')repSheet(sid);
   else if(a==='prof')profForm();
-  else if(a==='calMode'){calMode=t.dataset.k;render()}
+  else if(a==='calMode'){calMode=t.dataset.k;try{localStorage.setItem('calMode',calMode)}catch(e){};render()}
   else if(a==='wkp'){wkOff--;render()}else if(a==='wkn'){wkOff++;render()}else if(a==='wk0'){wkOff=0;render()}
   else if(a==='wkOpen'){const l=lid?S.lessons.find(x=>x.id===lid):null;if(l&&l.gl)attSheet(l.gl);else if(l)lForm(l.id);else{const l2=wkLesson(t.dataset.k,t.dataset.x,t.dataset.d,t.dataset.tm);if(l2){save();l2.gl?attSheet(l2.gl):lForm(l2.id)}}}
   else if(a==='wkSet'){const l=wkLesson(t.dataset.k,t.dataset.x,t.dataset.d,t.dataset.tm);if(!l)return;
