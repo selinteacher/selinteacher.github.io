@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228k';
+const APPVER='20261228l';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -485,6 +485,7 @@ function home(){
   <div class="st" style="background:#ff8fb3"><small>Toplam alacak</small><strong>${tl(owe())}</strong></div></div>
   ${(()=>{const N=S.notes.filter(n=>n.pin).sort((a,b)=>(b.ts||0)-(a.ts||0));return N.length?`<div class="ph" style="margin:26px 0 14px"><h2 style="font-size:26px;font-weight:800">Sabit notlar</h2><button class="btn" data-t="notes">Tüm notlar</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px">${N.slice(0,4).map(noteCard).join('')}</div>`:''})()}
   <h2 class="sec">Bugünün dersleri</h2>${today.length?cards(today):empty('Bugün ders yok.')}
+  ${(()=>{const E=S.lessons.filter(l=>l.status==='plan'&&l.from&&l.date>=TODAY).sort(byDT);return E.length?`<h2 class="sec">Ertelenen dersler</h2><p class="hint">Başka bir güne aldığın dersler. Mesajla veliye bildirebilirsin.</p>${cards(E,1)}`:''})()}
   ${(()=>{const C=S.hws.filter(h=>h.st==='open'&&h.due&&h.due<=TODAY);return C.length?`<div class="ph" style="margin:26px 0 14px"><h2 style="font-size:26px;font-weight:800">Kontrol edilecek ödevler</h2><button class="btn yel" data-t="hw">Tümü (${C.length})</button></div>${C.slice(0,3).map(hwCard).join('')}`:''})()}
   ${late.length?`<h2 class="sec">İşaretlenmemiş</h2><p class="hint">Geçmiş tarihli, yapıldı ya da iptal olarak işaretlenmemiş dersler.</p>${cards(late,1)}`:''}
   <div class="ph" style="margin:26px 0 14px"><h2 style="font-size:26px;font-weight:800">Önümüzdeki 7 gün</h2><button class="btn yel" data-a="plan">Takvimi güncelle</button></div>
