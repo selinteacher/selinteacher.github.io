@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228j';
+const APPVER='20261228k';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -242,7 +242,8 @@ const av=(s,sz)=>`<div class="av" style="background:${col(s)}${sz?`;width:${sz}p
 /* ---------- WhatsApp ---------- */
 function phone(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='90'+d.slice(1);else if(d.length===10&&d[0]==='5')d='90'+d;return d}
 const waUrl=(p,t)=>'https://wa.me/'+phone(p)+'?text='+encodeURIComponent(t);
-const TPL={hat:'Ders hatırlatma',odev:'Ödev hatırlatma',odevyok:'Ödev yapılmadı',ozet:'Ders özeti ve ödev',odeme:'Ödeme hatırlatma',paket:'Paket bitiyor',gelmedi:'Derse katılmadı',iptal:'Ders iptali / telafi',serbest:'Boş mesaj'};
+const TPL={hat:'Ders hatırlatma',odev:'Ödev hatırlatma',odevyok:'Ödev yapılmadı',ozet:'Ders özeti ve ödev',odeme:'Ödeme hatırlatma',paket:'Paket bitiyor',gelmedi:'Derse katılmadı',iptal:'Ders iptali / telafi',ertele:'Ders ertelendi',serbest:'Boş mesaj'};
+function pfx(l){if(!l||!l.from)return 'planlanan';const a=[l.from,l.from2].filter(Boolean);return a.length>1?fmtS(a[0])+' ve '+fmtS(a[1])+' tarihli':fmtD(l.from)+(l.fromT?' ('+l.fromT+')':'')+' tarihli'}
 function tpl(k,s,l,hw,to){
   const w=l?fmtD(l.date)+(l.time?' saat '+l.time:''):'';
   const fn=(s.name||'').trim().split(/\s+/)[0];
@@ -255,12 +256,14 @@ function tpl(k,s,l,hw,to){
     if(k==='odevyok')t=`${h} ${hw?'“'+hw.text+'” ödevini':'bu haftaki ödevini'} ${hw&&hw.st==='partial'?'yarım bırakmışsın':'henüz yapmamışsın'}. Bir sonraki derse kadar tamamlamayı unutma, sana güveniyorum!`;
     if(k==='gelmedi')t=`${h} ${w?w+' ':''}dersimize katılamadın. Telafi dersi için uygun olduğun bir gün yazar mısın?`;
     if(k==='iptal')t=`${h} ${w?w+' ':''}dersimizi maalesef yapamayacağım. Telafi için uygun olduğun bir gün yazar mısın?`;
+    if(k==='ertele')t=`${h} ${pfx(l)} ders${l&&l.from2?'lerimiz':'imiz'} ertelendi. Yeni ders zamanı: ${l?fmtD(l.date)+(l.time?', saat '+l.time:''):'...'}${l&&l.n>1?' ('+l.n+' ders arka arkaya, blok ders)':''}. Görüşmek üzere!`;
     if(k==='odeme')t=`${h} ders ücretiyle ilgili bilgiyi velinle paylaştım. Görüşmek üzere!`;
     if(k==='paket')t=`${h} ders paketimizde ${packUse(s).left} ders kaldı. Görüşmek üzere!`;
   }else{
     const h=s.parent?'Merhaba '+s.parent+',':'Merhaba,';t=h;
     if(k==='hat')t=`${h} ${s.name} için ${w||'yaklaşan'} İngilizce dersimizi hatırlatmak isterim. Görüşmek üzere!`;
     if(k==='ozet')t=`${h} ${l&&l.date!==TODAY?fmtS(l.date)+' tarihli':'bugünkü'} dersimizde ${s.name} ile ${l&&l.topic?l.topic:'...'} konusunu çalıştık.${l&&l.hw?' Ödevi: '+l.hw+'.':''} İyi akşamlar dilerim!`;
+    if(k==='ertele')t=`${h} ${s.name} için ${pfx(l)} İngilizce ders${l&&l.from2?'lerimiz':'imiz'} ertelendi. Yeni ders zamanı: ${l?fmtD(l.date)+(l.time?', saat '+l.time:''):'...'}${l&&l.n>1?' ('+l.n+' ders arka arkaya, blok ders)':''}. Görüşmek üzere!`;
     if(k==='odeme')t=`${h} ${s.name} için ${debtSince(s.id)?fmtD(debtSince(s.id)).replace(/ [^ ]+$/,'')+' tarihinden bu yana ':''}ödenmemiş ders ücreti ${tl(Math.max(0,bal(s.id)))}. Uygun olduğunuzda ödeme yapabilirsiniz. Teşekkür ederim!`+payLine();
     if(k==='odev'){const H=hw?[hw]:S.hws.filter(x=>x.sid===s.id&&x.st==='open');t=`${h} ${s.name} için İngilizce ödev${H.length>1?'leri':''}:\n${H.map(x=>'• '+x.text+(x.due?' (teslim: '+fmtS(x.due)+')':'')).join('\n')||'• ...'}\nKontrol ederseniz çok sevinirim. Teşekkürler!`}
     if(k==='odevyok')t=`${h} ${s.name} ${hw?'“'+hw.text+'” ödevini':'bu haftaki ödevini'} ${hw&&hw.st==='partial'?'yarım bıraktı':'yapmadı'}. Bir sonraki derse kadar tamamlamasına destek olursanız sevinirim. Teşekkürler!`;
@@ -272,7 +275,7 @@ function tpl(k,s,l,hw,to){
 }
 function waSheet(sid,lid,k,hid,to){
   const s=st(sid),l=S.lessons.find(x=>x.id===lid),hw=S.hws.find(x=>x.id===hid);
-  k=k||(l?(l.status==='done'?'ozet':l.status==='cancel'?'iptal':l.status==='absent'?'gelmedi':'hat'):(bal(sid)>0?'odeme':hasPack(sid)&&packUse(s).left<=1?'paket':'serbest'));
+  k=k||(l?(l.status==='plan'&&l.from?'ertele':l.status==='done'?'ozet':l.status==='cancel'?'iptal':l.status==='absent'?'gelmedi':'hat'):(bal(sid)>0?'odeme':hasPack(sid)&&packUse(s).left<=1?'paket':'serbest'));
   to=to||((k==='odeme'||k==='paket')?'par':(s.phone||!s.sphone)?'par':'stu');
   const num=()=>to==='stu'?s.sphone:s.phone;
   sheet(`<h3>WhatsApp</h3><div class="stu" style="margin-bottom:16px">${av(s,54)}<div><div class="nm">${esc(s.name)}</div><div class="sub" id="wnum"></div></div></div>
@@ -443,9 +446,9 @@ function postForm(lid){
     const tg=!l.gl&&d.merge==='on'&&mergeTarget(l,d.date);
     if(tg){const base=+P().dur||60,k=(+tg.n||1)+(+l.n||1);tg.n=k;tg.dur=(+tg.dur||base)+(+l.dur||base);tg.fee=(+tg.fee||0)+(+l.fee||0);tg.cal=0;
       if(!tg.from){tg.from=l.from||old;tg.fromT=l.from?l.fromT:oldT;if(l.from2)tg.from2=l.from2}else if(!tg.from2)tg.from2=l.from||old;
-      if(pn)tg.pnote=pn;S.lessons=S.lessons.filter(x=>x.id!==l.id);setTimeout(()=>toast(fmtD(d.date)+' dersiyle birleştirildi · Blok '+k+' ders'),50);return}
+      if(pn)tg.pnote=pn;S.lessons=S.lessons.filter(x=>x.id!==l.id);setTimeout(()=>toast(fmtD(d.date)+' dersiyle birleştirildi · Blok '+k+' ders'),50);setTimeout(()=>waSheet(tg.sid,tg.id,'ertele'),600);return}
     L.forEach(x=>{if(!x.from){x.from=old;x.fromT=oldT}x.date=d.date;x.time=nt;x.status='plan';x.auto=0;x.cal=0;x.pnote=pn;delete x.to;delete x.toT});
-    setTimeout(()=>toast(fmtD(d.date)+(d.time?' '+d.time:'')+' tarihine ertelendi'),50);
+    setTimeout(()=>toast(fmtD(d.date)+(d.time?' '+d.time:'')+' tarihine ertelendi'),50);if(!l.gl)setTimeout(()=>waSheet(l.sid,l.id,'ertele'),600);
   });
   const ck=()=>{const t=!l.gl&&mergeTarget(l,$('#fm').elements.date.value);$('#pmw').style.display=t?'':'none';if(t)$('#pmt').textContent=`${fmtS(t.date)}${t.time?' '+t.time:''} dersiyle birleştir (blok ders yap)`};
   $('#fm').elements.date.addEventListener('change',ck);$('#fm').elements.date.addEventListener('input',ck);ck();
@@ -457,7 +460,7 @@ function lessonCard(l,showDate){
   if(l.status==='plan')a=`<button class="btn mint" data-a="done" data-id="${l.id}">✓ Yapıldı</button><button class="btn" data-a="absent" data-id="${l.id}">Gelmedi</button><button class="btn" data-a="cancel" data-id="${l.id}">İptal</button><button class="btn" data-a="post" data-id="${l.id}">Ertele</button>`;
   if(l.status==='post'||(l.status==='plan'&&l.from))a+=`<button class="btn" data-a="unpost" data-id="${l.id}">↩ Ertelemeyi geri al</button>`;
   if(l.status==='plan'&&!l.gl&&mergeTarget(l,l.date))a+=`<button class="btn" data-a="mrg" data-id="${l.id}">⧉ Aynı günkü dersle blok yap</button>`;
-  a+=`<button class="btn wa" data-a="wa" data-sid="${s.id}" data-id="${l.id}">${I.wa} ${l.status==='done'?'Özet':l.status==='plan'?'Hatırlat':'Bildir'}</button>`;
+  a+=`<button class="btn wa" data-a="wa" data-sid="${s.id}" data-id="${l.id}">${I.wa} ${l.status==='done'?'Özet':l.status==='plan'&&l.from?'Ertelemeyi bildir':l.status==='plan'?'Hatırlat':'Bildir'}</button>`;
   if(l.status==='plan'&&DL)a+=`<button class="btn" data-a="ical" data-id="${l.id}" aria-label="Takvime ekle">${I.cal}${l.cal?' ✓':''}</button>`;
   a+=`<button class="btn" data-a="editL" data-id="${l.id}">Düzenle</button>`;
   return `<div class="card"><div class="les"><div class="tm" style="background:${col(s)}">${esc(l.time||'—')}${showDate?`<small>${esc(fmtS(l.date))}</small>`:''}</div><div>
