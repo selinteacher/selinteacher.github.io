@@ -93,7 +93,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 .tm{border:3px solid var(--ink);border-radius:18px;text-align:center;padding:8px 4px;font-weight:800;font-size:20px;line-height:1;color:#1b1a17}
 .tm small{display:block;font-size:12px;font-weight:700;margin-top:5px;opacity:.75}
 .tag{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:0 9px;font-size:13px;font-weight:700;margin-left:6px;vertical-align:2px}
-.t-done{background:var(--mint);color:#111}.h-open{background:#ffe08a;color:#111}.h-done{background:var(--mint);color:#111}.h-partial{background:#ffb38a;color:#111}.h-missing{background:#ffb3a6;color:#111}.t-absent{background:#c9a2ff;color:#111}.t-cancel{background:#ffb3a6;color:#111}.t-plan{background:#ffe08a;color:#111}
+.t-done{background:var(--mint);color:#111}.h-open{background:#ffe08a;color:#111}.h-done{background:var(--mint);color:#111}.h-partial{background:#ffb38a;color:#111}.h-missing{background:#ffb3a6;color:#111}.t-absent{background:#c9a2ff;color:#111}.t-cancel{background:#ffb3a6;color:#111}.t-post{background:#ffd2e1;color:#111}.t-plan{background:#ffe08a;color:#111}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .h{text-align:center;font-size:13px;font-weight:700;color:var(--mut)}
 .cal button{aspect-ratio:1/1.05;border-radius:14px;border:2px solid transparent;background:none;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
@@ -141,7 +141,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228a';
+const APPVER='20261228b';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -156,7 +156,7 @@ const fmtS=s=>pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
 const tl=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(+n||0)+' ₺';
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-const ST={plan:'Planlandı',done:'Yapıldı',absent:'Gelmedi',cancel:'İptal'};
+const ST={plan:'Planlandı',done:'Yapıldı',absent:'Gelmedi',cancel:'İptal',post:'Ertelendi'};
 const COLS=['#c9a2ff','#ff8fb3','#ffd166','#8fd5ff','#ffb38a','#9fe8c4','#f5a3e6','#b8e07a'];
 const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={
@@ -210,7 +210,7 @@ const fromD=d=>{const x=pd(d);return x.getDate()+' '+x.toLocaleDateString('tr-TR
 const sinceTxt=d=>d?fromD(d)+(daysSince(d)>0?' · '+daysSince(d)+' gün':''):'';
 const hasPack=sid=>S.packs.some(p=>p.sid===sid);
 const grp=gid=>S.groups.find(g=>g.id===gid);
-function nextDue(l){const n=S.lessons.filter(x=>x.sid===l.sid&&x.date>l.date&&x.status!=='cancel').sort(byDT)[0];if(n)return n.date;const d=pd(l.date);d.setDate(d.getDate()+7);return ymd(d)}
+function nextDue(l){const n=S.lessons.filter(x=>x.sid===l.sid&&x.date>l.date&&x.status!=='cancel'&&x.status!=='post').sort(byDT)[0];if(n)return n.date;const d=pd(l.date);d.setDate(d.getDate()+7);return ymd(d)}
 function upsertHw(l){
   const h=S.hws.find(x=>x.lid===l.id);
   if(!l.hw){if(h&&h.st==='open')S.hws=S.hws.filter(x=>x!==h);return}
@@ -425,9 +425,10 @@ function postForm(lid){
   <label class="f"><span>Not (isteğe bağlı)</span><input name="pnote" placeholder="Örn. öğrenci hasta, veli istedi"></label>
   <p class="hint">Eski tarihteki ders kalkar, yeni tarihte "ertelendi" notuyla görünür.</p>
   <div class="foot"><button type="button" class="btn" data-a="close">Vazgeç</button><button class="btn mint">Ertele</button></div>`,d=>{
-    const L=l.gl?S.lessons.filter(x=>x.gl===l.gl):[l],old=l.date,oldT=l.time||'';
+    const L=l.gl?S.lessons.filter(x=>x.gl===l.gl):[l],old=l.date,oldT=l.time||'',ngl=l.gl?nid():'',nt=d.time||oldT,pn=(d.pnote||'').trim();
     S.skip[(l.gl?'g:'+l.gid:'s:'+l.sid)+'|'+old]=1;
-    L.forEach(x=>{if(!x.from){x.from=old;x.fromT=oldT}x.date=d.date;x.time=d.time||x.time;x.auto=0;x.pnote=(d.pnote||'').trim();x.status='plan'});
+    L.forEach(x=>{const c={...x,id:nid(),date:d.date,time:nt,status:'plan',auto:0,cal:0,from:old,fromT:oldT,pnote:pn,topic:'',hw:'',score:0,tnote:''};delete c.to;delete c.toT;if(ngl)c.gl=ngl;S.lessons.push(c);
+      x.status='post';x.to=d.date;x.toT=nt;x.pnote=pn;x.auto=0});
     setTimeout(()=>toast(fmtD(d.date)+(d.time?' '+d.time:'')+' tarihine ertelendi'),50);
   });
 }
@@ -440,7 +441,7 @@ function lessonCard(l,showDate){
   a+=`<button class="btn" data-a="editL" data-id="${l.id}">Düzenle</button>`;
   return `<div class="card"><div class="les"><div class="tm" style="background:${col(s)}">${esc(l.time||'—')}${showDate?`<small>${esc(fmtS(l.date))}</small>`:''}</div><div>
   <div class="nm">${esc(s.name)}<span class="tag t-${l.status}">${ST[l.status]}</span></div>
-  <div class="sub">${l.from?`<b>↪ ${esc(fmtS(l.from))}${l.fromT?' '+esc(l.fromT):''} dersinden ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.topic?esc(l.topic):'Konu yazılmadı'}${l.hw?' · Ödev: '+esc(l.hw):''}${l.score?` · <span style="color:#e0a100">${stars(l.score)}</span>`:''}</div></div></div>
+  <div class="sub">${l.status==='post'&&l.to?`<b>→ ${esc(fmtS(l.to))}${l.toT?' '+esc(l.toT):''} tarihine ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.status!=='post'&&l.from?`<b>↪ ${esc(fmtS(l.from))}${l.fromT?' '+esc(l.fromT):''} dersinden ertelendi</b>${l.pnote?' ('+esc(l.pnote)+')':''}<br>`:''}${l.topic?esc(l.topic):'Konu yazılmadı'}${l.hw?' · Ödev: '+esc(l.hw):''}${l.score?` · <span style="color:#e0a100">${stars(l.score)}</span>`:''}</div></div></div>
   <div class="acts">${a}</div></div>`;
 }
 function home(){
@@ -711,7 +712,8 @@ function lForm(lid,sid,date){
   <div class="two"><label class="f"><span>Performans</span><select name="score"><option value="">—</option>${opt({5:'★★★★★ Harika',4:'★★★★ İyi',3:'★★★ Orta',2:'★★ Zorlandı',1:'★ Çok zorlandı'},v.score||'')}</select></label>
   <label class="f"><span>Öğretmen notu</span><input name="tnote" placeholder="Kelime çalışmalı" value="${esc(v.tnote)}"></label></div>
   ${lid?'':'<label class="chk"><input type="checkbox" name="_rep"> Sonraki 3 hafta aynı gün ve saate de ekle</label>'}${foot(lid)}`,
-  d=>{const o={sid:d.sid,date:d.date,time:d.time,dur:+d.dur||60,status:d.status,fee:+d.fee||0,topic:d.topic.trim(),hw:d.hw.trim(),score:+d.score||0,tnote:d.tnote.trim()};
+  d=>{const goPost=lid&&d.status==='post'&&l.status!=='post';if(goPost)d.status=l.status==='post'?'plan':l.status;if(goPost)setTimeout(()=>postForm(lid),350);
+    const o={sid:d.sid,date:d.date,time:d.time,dur:+d.dur||60,status:d.status,fee:+d.fee||0,topic:d.topic.trim(),hw:d.hw.trim(),score:+d.score||0,tnote:d.tnote.trim()};
     if(lid){if(l.date!==o.date||l.time!==o.time||l.dur!==o.dur){o.cal=0;if(l.auto){if(!l.gl)S.skip['s:'+l.sid+'|'+l.date]=1;o.auto=0}}Object.assign(l,o);upsertHw(l);toast('Ders güncellendi');return}
     const nl={id:nid(),...o};S.lessons.push(nl);upsertHw(nl);
     if(d._rep)for(let i=1;i<=3;i++){const dt=pd(o.date);dt.setDate(dt.getDate()+7*i);S.lessons.push({id:nid(),...o,date:ymd(dt),status:'plan',topic:'',hw:'',score:0,tnote:''})}
