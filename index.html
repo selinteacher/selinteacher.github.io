@@ -182,7 +182,7 @@ main{max-width:560px;margin:0 auto;padding:22px 18px 170px}
 <h2 style="font-size:26px;font-weight:800;margin:30px 0 14px">Nasıl işliyor?</h2>
 <div class="how">
   <div style="background:#9fe8c4"><b>1</b><p>Gün ve saatini seç, bilgileri doldur.</p></div>
-  <div style="background:#ffd166"><b>2</b><p>Talebin WhatsApp ya da Instagram’dan bana ulaşsın.</p></div>
+  <div style="background:#ffd166"><b>2</b><p>Talebin Instagram’dan bana ulaşsın.</p></div>
   <div style="background:#c9a2ff"><b>3</b><p>Hemen dönüş yapayım, ilk dersi planlayalım!</p></div>
 </div>
 <section class="card rev" aria-labelledby="rv">
@@ -244,9 +244,8 @@ main{max-width:560px;margin:0 auto;padding:22px 18px 170px}
 <div class="bar"><div><p id="sum"><b>Henüz saat seçilmedi</b>Önce gün ve saatini seç</p><button class="btn" id="go" type="button">Talep gönder</button></div></div>
 <div class="ov" id="ov"><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
   <h3 id="shT">Neredeyse tamam!</h3>
-  <p class="hint" style="margin:0">Sana uygun olan yoldan gönder.</p>
+  <p class="hint" style="margin:0">Talebini Instagram’dan gönder.</p>
   <div class="sum" id="sumv"></div>
-  <a class="btn wa" id="waGo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.8-.7 13.6 13.6 0 0 1-5.2-4.6c-.4-.5-1.1-1.6-1.1-3s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>WhatsApp’tan gönder</a>
   <a class="btn ig" id="igGo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram’dan gönder</a>
   <p class="hint" id="igTxt" style="text-align:center;margin:8px 0 0;font-size:14px">Mesajın kopyalanır ve Instagram profilim açılır. “Mesaj gönder”e dokunup yapıştırman yeterli.</p>
   <div class="row"><button class="btn" type="button" id="cp">Kopyala</button><button class="btn" type="button" id="cl">Düzenle</button></div>
@@ -260,7 +259,6 @@ main{max-width:560px;margin:0 auto;padding:22px 18px 170px}
   "h1":"İngilizce dersin bir tık uzağında! ✨",
   "lead":"İngilizce öğrenme yolculuğunda sana her adımda eşlik ediyorum! 💗",
   "stickers":["Online","Birebir","60 dk","1–8. sınıf","Yazılıya hazırlık"],
-  "whatsapp":"05548567021",
   "primary":["1","2","3","4"],
   "middle":["5","6","7","8"],
   "freq":["Haftada 1","Haftada 2","Henüz bilmiyorum"],
@@ -326,9 +324,6 @@ $('#go').onclick=()=>{const f=$('#fm').elements,miss=[];
   if(f.not.value.trim())rows.push(['Not',f.not.value.trim()]);
   $('#sumv').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
   text=`Merhaba ${C.teacher}, online İngilizce özel ders için randevu talebi:\n\n`+rows.map(([a,b])=>a==='Zamanlar'?`• Uygun zamanlar:\n${picks.map(p=>'   – '+label(p)).join('\n')}`:`• ${a}: ${b}`).join('\n');
-  const num=phone(C.whatsapp);
-  $('#waGo').style.display=num?'':'none';
-  $('#waGo').href='https://wa.me/'+num+'?text='+encodeURIComponent(text);
   $('#igGo').href='https://ig.me/m/'+encodeURIComponent(C.instagram);
   $('#ov').classList.add('open');
 };
