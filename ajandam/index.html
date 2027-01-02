@@ -114,6 +114,7 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 .tabbar svg{width:25px;height:25px}.tabbar img{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);object-fit:cover;display:block}
 .tabbar button.on{color:var(--ink);font-weight:800}
 .tabbar button.on span{background:var(--mint);border-color:var(--ink);color:#111}
+#undo{position:fixed;left:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:15;display:none;border:3px solid var(--ink);background:#fff1a8;color:#1b1a17;font:inherit;font-weight:800;font-size:16px;padding:10px 16px;border-radius:999px;box-shadow:0 4px 0 var(--ink)}#undo.on{display:block}
 .ov{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:flex-end;justify-content:center}
 .ov.open{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:600px;max-height:92vh;overflow:auto;border:3px solid var(--ink);border-bottom:0;border-radius:30px 30px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
@@ -137,11 +138,11 @@ h2.sec{font-size:26px;font-weight:800;margin:26px 0 14px}
 </style>
 <nav class="tabbar"><div id="tabs"></div></nav>
 <div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div><button id="undo" type="button" aria-label="Son işlemi geri al">↶ Geri al</button>
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script>
-const APPVER='20261228n';
+const APPVER='20270102a';
 (async()=>{try{const r=await fetch('./?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APPVER='([^']+)'/);if(m&&m[1]!==APPVER){const k='verReload';if(sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace('./?v='+m[1]+location.hash)}}}catch(e){}})();
 
 {
@@ -715,7 +716,7 @@ function set(){
 
 /* ---------- sheets & forms ---------- */
 function sheet(h){$('#sheet').innerHTML=h;$('#ov').classList.add('open')}
-function closeSheet(){$('#ov').classList.remove('open');$('#sheet').innerHTML='';if(pendSnap&&!dirty&&!timer&&!saving){S=norm(pendSnap);pendSnap=null;render()}else pendSnap=null}
+function closeSheet(){$('#ov').classList.remove('open');$('#sheet').innerHTML='';if(pendSnap&&!dirty&&!timer&&!saving){S=norm(pendSnap);setBase();pendSnap=null;render()}else pendSnap=null}
 const opt=(o,v)=>Object.entries(o).map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${b}</option>`).join('');
 const stuOpts=v=>opt(Object.fromEntries(S.students.filter(x=>!x.arch||x.id===v).map(x=>[x.id,esc(x.name)])),v);
 const foot=del=>`<div class="foot"><button class="btn mint" type="submit">Kaydet</button>${del?'<button class="btn del" type="button" data-del>Sil</button>':''}<button class="btn" type="button" data-a="close">Vazgeç</button></div>`;
@@ -1026,7 +1027,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 /* ---------- storage ---------- */
 let dirty=false,pendSnap=null;
-function save(){dirty=true;render();clearTimeout(timer);timer=setTimeout(()=>{timer=null;flush()},500)}
+let hist=[],base=null,noPush=false;
+function setBase(){try{base=JSON.stringify(S)}catch(e){}}
+function undoBtn(){const b=$('#undo');if(b)b.classList.toggle('on',hist.length>0)}
+function doUndo(){if(!hist.length)return;const prev=hist.pop();S=norm(JSON.parse(prev));base=prev;noPush=true;save();noPush=false;toast(hist.length?'Geri alındı · '+hist.length+' işlem daha geri alınabilir':'Geri alındı')}
+function save(){try{const j=JSON.stringify(S);if(!noPush&&base!==null&&j!==base){hist.push(base);if(hist.length>30)hist.shift()}base=j}catch(e){}undoBtn();dirty=true;render();clearTimeout(timer);timer=setTimeout(()=>{timer=null;flush()},500)}
 async function flush(){
   try{localStorage.setItem('dersDefteriBulut',JSON.stringify(S))}catch(e){}
   if(!ref){dirty=false;mark('Bu cihaza kaydedildi');gsoon();return}
@@ -1038,7 +1043,8 @@ async function flush(){
   gsoon();
 }
 const norm=d=>({students:[],lessons:[],pays:[],groups:[],packs:[],skip:{},notes:[],prof:{},extras:[],hws:[],gmap:{},gcal:false,sig:'Selin Teacher',alarm:30,...d});
-try{const L=localStorage.getItem('dersDefteriBulut');if(L)S=norm(JSON.parse(L))}catch(e){}
+try{const L=localStorage.getItem('dersDefteriBulut');if(L)S=norm(JSON.parse(L))}catch(e){}setBase();
+document.addEventListener('click',e=>{if(e.target.closest('#undo'))doUndo()});
 render();
 (async()=>{
   const A=$('#auth'),showAuth=m=>{A.style.display='flex';if(m)$('#authMsg').textContent=m};
@@ -1063,7 +1069,7 @@ render();
     let row;try{row=await load();if(!row){await SB.from('defter').insert({data:JSON.parse(JSON.stringify(S))});row=await load()}}catch(e){mark('Bağlantı kurulamadı; değişiklikler bu cihazda tutuluyor');render();return}
     CALTOK=row.cal_token||'';
     ref={set:async d=>{const {error}=await SB.from('defter').update({data:d,updated_at:new Date().toISOString()}).eq('user_id',UID);if(error){const e=new Error(error.message);e.code='unavailable';throw e}}};
-    const D=row.data||{};if(D.students&&D.students.length){S=norm(D)}
+    const D=row.data||{};if(D.students&&D.students.length){S=norm(D);setBase()}
     let ch=false;if(S.lessons.some(l=>l.status==='post')){ch=true;const kill=new Set();
       for(const o of S.lessons.filter(l=>l.status==='post')){const same=x=>o.gl?x.gid===o.gid:(x.sid===o.sid&&!x.gl);const c=S.lessons.find(x=>x!==o&&same(x)&&x.from===o.date&&x.date===o.to);
         if(c)kill.add(o.id);else{o.from=o.date;o.fromT=o.time||'';o.date=o.to||o.date;o.time=o.toT||o.time;o.status='plan';o.auto=0;o.cal=0;delete o.to;delete o.toT}}
@@ -1071,7 +1077,7 @@ render();
     if(reconcile()||ch)save();else render();mark('Tüm değişiklikler kaydedildi');
     if(!S.students.length)$('#imp').style.display='flex';
   }
-  async function refresh(){if(!ref||dirty||saving||timer)return;try{const row=await load();if(!row||dirty||saving||timer)return;const D=row.data||{};if($('#ov').classList.contains('open')){pendSnap=D;return}S=norm(D);if(reconcile())save();else if(!['q','nq'].includes(document.activeElement?.id))render()}catch(e){}}
+  async function refresh(){if(!ref||dirty||saving||timer)return;try{const row=await load();if(!row||dirty||saving||timer)return;const D=row.data||{};if($('#ov').classList.contains('open')){pendSnap=D;return}S=norm(D);setBase();if(reconcile())save();else if(!['q','nq'].includes(document.activeElement?.id))render()}catch(e){}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   setInterval(()=>{if(!document.hidden)refresh()},60000);
   SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'){ref=null;showAuth('Giriş yap')}});
